@@ -38,7 +38,7 @@ jobs:
 
       - name: Check published module metadata has js and wasm-js variants
         run: |
-          ./gradlew --no-daemon --stacktrace :unicorn2:publishToMavenLocal
+          ./gradlew --no-daemon --stacktrace :unicorn2:publishToMavenLocal -PRELEASE_SIGNING_ENABLED=false
           f=$(find ~/.m2/repository/ru/kode/unicorn2 -name "*.module" | head -1)
           grep -q "\"org.jetbrains.kotlin.platform.type\": \"js\"" "$f"
           grep -q "\"org.jetbrains.kotlin.wasm.target\": \"js\"" "$f"
