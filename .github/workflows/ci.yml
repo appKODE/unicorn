@@ -13,7 +13,8 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    # Apple targets build only on macOS
+    runs-on: macos-latest
     timeout-minutes: 90
 
     steps:
@@ -33,4 +34,15 @@ jobs:
         run: ./gradlew --no-daemon --stacktrace spotlessCheck
 
       - name: Run tests
-        run: ./gradlew --no-daemon --stacktrace :unicorn2:jvmTest :unicorn2:koverVerify
+        run: ./gradlew --no-daemon --stacktrace :unicorn2:allTests :unicorn2:koverVerify :unicorn2:assemble
+
+      - name: Check published module metadata has js and wasm-js variants
+        run: |
+          # throwaway key: the publish only needs a signatory to exist
+          gpg --batch --pinentry-mode loopback --passphrase "" --quick-generate-key ci@example.invalid default default never
+          export ORG_GRADLE_PROJECT_signingInMemoryKey="$(gpg --batch --pinentry-mode loopback --passphrase "" --armor --export-secret-keys ci@example.invalid)"
+          export ORG_GRADLE_PROJECT_signingInMemoryKeyPassword=""
+          ./gradlew --no-daemon --stacktrace :unicorn2:publishToMavenLocal
+          f=$(find ~/.m2/repository/ru/kode/unicorn2 -name "*.module" | head -1)
+          grep -q "\"org.jetbrains.kotlin.platform.type\": \"js\"" "$f"
+          grep -q "\"org.jetbrains.kotlin.wasm.target\": \"js\"" "$f"
