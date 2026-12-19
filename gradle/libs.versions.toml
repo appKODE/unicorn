@@ -8,6 +8,9 @@ spotless = "8.4.0"
 vanniktechMavenPublish = "0.37.0"
 ksp = "2.3.6"
 kover = "0.9.11"
+agp = "9.0.1"
+android-minSdk = "24"
+android-compileSdk = "36"
 
 [libraries]
 kotest-junit-runner = { module = "io.kotest:kotest-runner-junit5", version.ref = "koTest" }
@@ -30,3 +33,4 @@ vanniktech-maven-publish = { id = "com.vanniktech.maven.publish", version.ref = 
 kotest = { id = "io.kotest", version.ref = "koTest" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
+android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }

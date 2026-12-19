@@ -1,5 +1,9 @@
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
   id(libs.plugins.kotlinMultiplatform.get().pluginId)
+  alias(libs.plugins.android.kotlin.multiplatform.library)
   alias(libs.plugins.vanniktech.maven.publish)
   alias(libs.plugins.kotest)
   alias(libs.plugins.ksp)
@@ -14,11 +18,23 @@ kotlin {
   jvmToolchain(11)
 
   jvm()
+  android {
+    namespace = "ru.dimsuz.unicorn2"
+    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    minSdk = libs.versions.android.minSdk.get().toInt()
+    withHostTest {}
+    compilerOptions {
+      jvmTarget.set(JvmTarget.JVM_11)
+    }
+  }
   iosArm64()
   iosSimulatorArm64()
   iosX64()
   macosArm64()
   macosX64()
+  js { browser() }
+  @OptIn(ExperimentalWasmDsl::class)
+  wasmJs { browser() }
 
   sourceSets {
     // Kotest's KSP-generated native test runner uses kotlin.time.Clock
@@ -37,6 +53,11 @@ kotlin {
       }
     }
     val jvmTest by getting {
+      dependencies {
+        implementation(libs.bundles.koTestJvm)
+      }
+    }
+    val androidHostTest by getting {
       dependencies {
         implementation(libs.bundles.koTestJvm)
       }
@@ -90,7 +111,7 @@ mavenPublishing {
   }
 }
 
-tasks.named<Test>("jvmTest") {
+tasks.withType<Test>().configureEach {
   useJUnitPlatform()
   testLogging {
     showExceptions = true

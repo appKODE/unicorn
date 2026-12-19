@@ -13,7 +13,8 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    # Apple targets build only on macOS
+    runs-on: macos-latest
     timeout-minutes: 90
 
     steps:
@@ -33,4 +34,4 @@ jobs:
         run: ./gradlew --no-daemon --stacktrace spotlessCheck
 
       - name: Run tests
-        run: ./gradlew --no-daemon --stacktrace :unicorn2:jvmTest :unicorn2:koverVerify
+        run: ./gradlew --no-daemon --stacktrace :unicorn2:allTests :unicorn2:koverVerify :unicorn2:assemble
