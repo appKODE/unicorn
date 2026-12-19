@@ -38,7 +38,11 @@ jobs:
 
       - name: Check published module metadata has js and wasm-js variants
         run: |
-          ./gradlew --no-daemon --stacktrace :unicorn2:publishToMavenLocal -PRELEASE_SIGNING_ENABLED=false
+          # throwaway key: the publish only needs a signatory to exist
+          gpg --batch --pinentry-mode loopback --passphrase "" --quick-generate-key ci@example.invalid default default never
+          export ORG_GRADLE_PROJECT_signingInMemoryKey="$(gpg --batch --pinentry-mode loopback --passphrase "" --armor --export-secret-keys ci@example.invalid)"
+          export ORG_GRADLE_PROJECT_signingInMemoryKeyPassword=""
+          ./gradlew --no-daemon --stacktrace :unicorn2:publishToMavenLocal
           f=$(find ~/.m2/repository/ru/kode/unicorn2 -name "*.module" | head -1)
           grep -q "\"org.jetbrains.kotlin.platform.type\": \"js\"" "$f"
           grep -q "\"org.jetbrains.kotlin.wasm.target\": \"js\"" "$f"
