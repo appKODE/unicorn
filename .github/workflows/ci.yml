@@ -35,3 +35,10 @@ jobs:
 
       - name: Run tests
         run: ./gradlew --no-daemon --stacktrace :unicorn2:allTests :unicorn2:koverVerify :unicorn2:assemble
+
+      - name: Check published module metadata has js and wasm-js variants
+        run: |
+          ./gradlew --no-daemon --stacktrace :unicorn2:publishToMavenLocal
+          f=$(find ~/.m2/repository/ru/kode/unicorn2 -name "*.module" | head -1)
+          grep -q "\"org.jetbrains.kotlin.platform.type\": \"js\"" "$f"
+          grep -q "\"org.jetbrains.kotlin.wasm.target\": \"js\"" "$f"
